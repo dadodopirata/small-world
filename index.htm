@@ -791,16 +791,15 @@
 
         /* Analog Clock Styles */
         #clockContainer {
-            position: absolute;
-            top: 60px;
-            right: 20px;
-            width: 80px;
-            height: 80px;
+            position: relative;
+            flex: 0 0 72px;
+            width: 72px;
+            height: 72px;
             background-color: rgba(0, 0, 0, 0.5);
             border: 2px solid rgba(255, 255, 255, 0.8);
             border-radius: 50%;
             z-index: 9800;
-            display: none; /* Inicia oculto, aparece no startGame */
+            display: block;
         }
         #calendarDisplay {
             position: absolute;
@@ -808,12 +807,21 @@
             right: 20px;
             z-index: 9800;
             display: none;
-            padding: 7px 16px;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 12px;
             font-size: 15px;
             font-weight: bold;
             text-align: center;
             max-width: calc(100vw - 40px);
             pointer-events: none;
+        }
+        #calendarInfo {
+            min-width: 0;
+        }
+        #calendarDateText {
+            display: block;
+            line-height: 1.2;
         }
         #clockFace {
             position: relative;
@@ -1408,16 +1416,18 @@
     <div id="crosshair"></div>
     <div id="interactionHint"></div>
 
-    <div id="clockContainer">
-        <div id="clockFace">
-            <div id="clockCenter"></div>
-            <div id="hourHand" class="hand"></div>
-            <div id="minuteHand" class="hand"></div>
-        </div>
-    </div>
     <div id="calendarDisplay" class="parchment-window" aria-live="polite">
-        <span id="calendarDateText"></span>
-        <span id="calendarSeasonText" style="display: block; font-size: 11px; font-weight: normal;"></span>
+        <div id="calendarInfo">
+            <span id="calendarDateText"></span>
+            <span id="calendarSeasonText" style="display: block; font-size: 11px; font-weight: normal;"></span>
+        </div>
+        <div id="clockContainer">
+            <div id="clockFace">
+                <div id="clockCenter"></div>
+                <div id="hourHand" class="hand"></div>
+                <div id="minuteHand" class="hand"></div>
+            </div>
+        </div>
     </div>
 
     <div id="notification"></div>
@@ -19694,7 +19704,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             stopStartScreenMusic();
             document.getElementById('startScreen').style.display = 'none'; // Oculta a tela inicial
             document.getElementById('clockContainer').style.display = 'block'; // Mostra o relógio
-            document.getElementById('calendarDisplay').style.display = 'block';
+            document.getElementById('calendarDisplay').style.display = 'flex';
             document.getElementById('statBars').style.display = 'flex'; // Mostra as barras
             document.getElementById('crosshair').style.display = 'flex'; // Mostra a mira
             init(); // Inicializa os componentes do jogo
