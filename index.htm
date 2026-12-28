@@ -328,7 +328,7 @@
             letter-spacing: 0.035em;
             line-height: 1.05;
             white-space: nowrap;
-            animation: startTitleRise 1.6s cubic-bezier(0.2, 0.75, 0.25, 1) 3s forwards;
+            transition: top 0.8s cubic-bezier(0.2, 0.75, 0.25, 1), transform 0.8s cubic-bezier(0.2, 0.75, 0.25, 1);
             /* Prevent text selection for the title */
             -webkit-touch-callout: none; /* iOS Safari */
             -webkit-user-select: none;   /* Safari */
@@ -346,29 +346,36 @@
             opacity: 0;
             visibility: hidden;
             pointer-events: none;
-            animation: startMenuReveal 0.8s ease-out 3.8s forwards;
+            transform: translateY(18px);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out, visibility 0s linear 0.8s;
         }
-        @keyframes startTitleRise {
-            to {
-                top: 30%;
-                transform: translate(-50%, -50%) scale(0.62);
-            }
+        #startScreen.menu-ready h1 {
+            top: 30%;
+            transform: translate(-50%, -50%) scale(0.62);
         }
-        @keyframes startMenuReveal {
-            0% {
-                opacity: 0;
-                visibility: hidden;
-                transform: translateY(18px);
-            }
-            1% {
-                visibility: visible;
-            }
-            100% {
-                opacity: 1;
-                visibility: visible;
-                pointer-events: auto;
-                transform: translateY(0);
-            }
+        #startScreen.menu-ready #startMenuButtons {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+            transform: translateY(0);
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out, visibility 0s;
+        }
+        #startPrompt {
+            position: absolute;
+            top: 66%;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.45);
+            color: #fff3c4;
+            font-size: clamp(1rem, 2.5vw, 1.5rem);
+            font-weight: bold;
+            text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.9);
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #startScreen.menu-ready #startPrompt {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
         }
         #startButton {
             padding: 15px 30px;
@@ -377,8 +384,10 @@
         @media (prefers-reduced-motion: reduce) {
             #startScreen h1,
             #startMenuButtons {
-                animation-duration: 0.01ms;
-                animation-delay: 3s;
+                transition-duration: 0.01ms;
+            }
+            #startPrompt {
+                transition-duration: 0.01ms;
             }
         }
 
@@ -1170,6 +1179,7 @@
     <div id="tooltip"></div>
     <div id="startScreen">
         <h1>Pequeno Planeta</h1>
+        <div id="startPrompt">Pressione qualquer tecla ou clique para continuar</div>
         <div id="startMenuButtons">
             <button id="startButton" class="parchment-btn py-3 px-8 text-xl">Novo Jogo</button>
             <button id="continueButton" class="parchment-btn py-3 px-8 text-xl">Continuar</button>
@@ -2330,6 +2340,14 @@
             startScreenMusic.currentTime = 0;
         }
 
+        function enterStartMenu() {
+            const startScreen = document.getElementById('startScreen');
+            if (!startScreen || startScreen.style.display === 'none' || startScreen.classList.contains('menu-ready')) return;
+
+            startScreen.classList.add('menu-ready');
+            playStartScreenMusic();
+        }
+
         function playButtonClickSound() {
             if (!gameAudioContext) {
                 gameAudioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -2355,6 +2373,15 @@
             oscillator.stop(now + 0.07);
         }
 
+        document.addEventListener('keydown', () => {
+            enterStartMenu();
+        });
+        document.addEventListener('click', event => {
+            const startScreen = document.getElementById('startScreen');
+            if (startScreen && event.target instanceof Node && startScreen.contains(event.target)) {
+                enterStartMenu();
+            }
+        }, true);
         document.addEventListener('click', event => {
             if (!(event.target instanceof Element) || !event.target.closest('button')) return;
 
@@ -2364,7 +2391,6 @@
                 playStartScreenMusic();
             }
         }, true);
-        playStartScreenMusic();
 
         function playDoorSound(isOpen, volume = 0.5) {
             const url = isOpen ? doorOpenUrl : doorCloseUrl;
