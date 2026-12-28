@@ -5228,8 +5228,10 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             const item = beltItems[selectedSlotIndex];
             const fullName = itemDisplayNames[item?.name] || item?.name || 'Slot vazio';
             const [displayName, ...descriptionLines] = fullName.split('\n');
+            const descriptionText = descriptionLines.join(' ').trim();
             nameElement.textContent = displayName;
-            descriptionElement.textContent = descriptionLines.join(' ').trim() || 'Sem descrição disponível.';
+            descriptionElement.textContent = descriptionText;
+            descriptionElement.hidden = !descriptionText;
             descriptionPanel.style.display = 'flex';
 
             clearTimeout(beltItemDescriptionTimeout);
