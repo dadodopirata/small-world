@@ -791,10 +791,11 @@
 
         /* Analog Clock Styles */
         #clockContainer {
+            --clock-size: 64px;
             position: relative;
-            flex: 0 0 72px;
-            width: 72px;
-            height: 72px;
+            flex: 0 0 var(--clock-size);
+            width: var(--clock-size);
+            height: var(--clock-size);
             background-color: rgba(0, 0, 0, 0.5);
             border: 2px solid rgba(255, 255, 255, 0.8);
             border-radius: 50%;
@@ -882,7 +883,12 @@
             left: 50%;
             top: 2px;
             margin-left: -1px;
-            transform-origin: 50% 38px;
+            transform-origin: 50% calc(var(--clock-size) / 2 - 2px);
+        }
+        .clock-mark.major {
+            width: 3px;
+            height: 9px;
+            margin-left: -1.5px;
         }
 
         /* Custom Confirmation Modal for Exit / Reload */
@@ -12701,6 +12707,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             for (let i = 0; i < 12; i++) {
                 const mark = document.createElement('div');
                 mark.className = 'clock-mark';
+                if (i % 3 === 0) mark.classList.add('major');
                 mark.style.transform = `rotate(${i * 30}deg)`;
                 clockFace.appendChild(mark);
             }
