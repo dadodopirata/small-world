@@ -1903,6 +1903,7 @@
         const fishForwardDirection = new THREE.Vector3(0, 0, -1);
 
         const islandAmbientUrl = "https://dl.dropbox.com/scl/fi/3dolt8qlwr3rh51j5oy4l/wind_island_nature_t_-2-1774031396110.mp3?rlkey=u6kc916o88hg0f1tqf7kfkp52&st=yktjz581&dl=1";
+        const startScreenMusicUrl = "https://dl.dropbox.com/scl/fi/f53v1di3fcpfemjyhk909/Musica-tema.mp3?rlkey=8o6jiy351rr1cfkl4qtbe95xo&st=wexdya02&dl=1";
         const jumpCollectUrl = "https://dl.dropbox.com/scl/fi/sjpuxweazroikuidy9zxd/jump_from_the_grass.mp3?rlkey=rnk2n6irrt9lys5twbwcsd8g9&st=ck8xzpsg&dl=1";
         const grabSoundUrl = "https://dl.dropbox.com/scl/fi/lodeviqq1l9ow634wcqgt/pegar.mp3?rlkey=3f3f29o45pic8mkbpj3le4zhj&st=xkhwq0cu&dl=1";
         const beachAmbientUrl = "https://dl.dropbox.com/scl/fi/3qs6wkjtqu39aoidghorr/wind_beach_island_-4-1774031023927.mp3?rlkey=ml8fmu53qoyxpmbpavb9ftg0w&st=akxmu8qk&dl=1";
@@ -2269,6 +2270,7 @@
             const startScreenElem = document.getElementById('startScreen');
             if (loadingScreenElem) loadingScreenElem.classList.add('hidden');
             if (startScreenElem) startScreenElem.style.display = 'flex';
+            playStartScreenMusic();
             pendingGameLaunch = null;
         }
 
@@ -2308,6 +2310,61 @@
             gainNode.connect(gameAudioContext.destination);
             source.start(now);
         }
+
+        const startScreenMusic = new Audio(startScreenMusicUrl);
+        startScreenMusic.loop = true;
+        startScreenMusic.preload = 'auto';
+        startScreenMusic.volume = 0.35;
+
+        function playStartScreenMusic() {
+            if (!startScreenMusic.paused) return;
+            startScreenMusic.play().catch(error => {
+                if (error.name !== 'NotAllowedError') {
+                    console.warn('Não foi possível reproduzir a música da tela inicial:', error);
+                }
+            });
+        }
+
+        function stopStartScreenMusic() {
+            startScreenMusic.pause();
+            startScreenMusic.currentTime = 0;
+        }
+
+        function playButtonClickSound() {
+            if (!gameAudioContext) {
+                gameAudioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (gameAudioContext.state === 'suspended') {
+                gameAudioContext.resume().catch(error => {
+                    console.warn('Não foi possível iniciar o áudio dos botões:', error);
+                });
+            }
+
+            const now = gameAudioContext.currentTime;
+            const oscillator = gameAudioContext.createOscillator();
+            const gainNode = gameAudioContext.createGain();
+            oscillator.type = 'sine';
+            oscillator.frequency.setValueAtTime(700, now);
+            oscillator.frequency.exponentialRampToValueAtTime(480, now + 0.06);
+            gainNode.gain.setValueAtTime(0.0001, now);
+            gainNode.gain.exponentialRampToValueAtTime(0.025, now + 0.008);
+            gainNode.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+            oscillator.connect(gainNode);
+            gainNode.connect(gameAudioContext.destination);
+            oscillator.start(now);
+            oscillator.stop(now + 0.07);
+        }
+
+        document.addEventListener('click', event => {
+            if (!(event.target instanceof Element) || !event.target.closest('button')) return;
+
+            playButtonClickSound();
+            const startScreen = document.getElementById('startScreen');
+            if (startScreen && getComputedStyle(startScreen).display !== 'none') {
+                playStartScreenMusic();
+            }
+        }, true);
+        playStartScreenMusic();
 
         function playDoorSound(isOpen, volume = 0.5) {
             const url = isOpen ? doorOpenUrl : doorCloseUrl;
@@ -19608,6 +19665,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
         // Função para iniciar o jogo
         function startGame() {
             window.startGame = startGame;
+            stopStartScreenMusic();
             document.getElementById('startScreen').style.display = 'none'; // Oculta a tela inicial
             document.getElementById('clockContainer').style.display = 'block'; // Mostra o relógio
             document.getElementById('calendarDisplay').style.display = 'block';
