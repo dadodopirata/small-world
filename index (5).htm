@@ -3405,7 +3405,6 @@
         const appleSeedItemName = 'semente_macieira';
         const appleItemName = 'maca';
         const pineSeedItemName = 'pinhão';
-        const coconutSeedItemName = 'semente_coqueiro';
         const coconutItemName = 'coco';
         const flowerSeedItemName = 'semente_flor';
         const flowerItemName = 'flor';
@@ -3573,7 +3572,6 @@
             [appleSeedItemName]: 'Semente de Maçã',
             [appleItemName]: 'Maçã',
             [pineSeedItemName]: 'Pinhão',
-            [coconutSeedItemName]: 'Semente de Coqueiro',
             [coconutItemName]: 'Coco',
             [axeItemName]: 'Machado de Pedra\nEspecialidade: Madeira',
             [ironAxeItemName]: 'Machado de Ferro\nEspecialidade: Madeira',
@@ -3644,7 +3642,6 @@
             [flowerSeedItemName]: 0.1,
             [appleItemName]: 0.2,
             [pineSeedItemName]: 0.1,
-            [coconutSeedItemName]: 0.1,
             [coconutItemName]: 0.3,
             [axeItemName]: 2.0,
             [ironAxeItemName]: 3.0,
@@ -4621,7 +4618,6 @@
             if (itemName === appleItemName) return "https://dl.dropbox.com/scl/fi/od8vg8nbl8ekqvpllaiko/Ma-Vermelha-Estilizada-em-3D.png?rlkey=macxiujsqti7i4msud6g2dgce&st=oe162wls&dl=0";
             if (itemName === appleSeedItemName) return "https://dl.dropbox.com/scl/fi/o0xost7gmth8xydo6eu24/Pilha-de-Sementes-de-Ma.png?rlkey=vmd26btts2x7e98gie3oecz8m&st=0aum7kwg&dl=0";
             if (itemName === pineSeedItemName) return "https://dl.dropbox.com/scl/fi/k0mazfcynbstxzgfljiv9/Pilha-de-Pinh-es-em-Fundo-Azul.png?rlkey=eszs3m31vg0x6j2pskqmohb6r&st=q7lw65qt&dl=0";
-            if (itemName === coconutSeedItemName) return "https://placehold.co/100x100/D2B48C/FFFFFF?text=Semente+Coco";
             if (itemName === flowerSeedItemName) return "https://dl.dropbox.com/scl/fi/8avfh9favm5baq1xm18hs/Pilha-de-Sementes-de-Girassol.png?rlkey=p5tm4wyr09ce7xne832p37g4y&st=ww5b76j7&dl=0";
             if (itemName === coconutItemName) return "https://dl.dropbox.com/scl/fi/gazw1zjxrt17y1hqfptrm/Coco-3D-sobre-Fundo-Azul.png?rlkey=l1r3krgk7j9cjfsjb69w92yre&st=auqnf2k6&dl=0";
             if (itemName === ropeItemName) return "https://dl.dropbox.com/scl/fi/1is1x03l1rfuuimer86w9/Espiral-de-Cip-s-Tran-ados-em-Fundo-Azul.png?rlkey=2ueg3u76h1qsb1gpddko4xf9b&st=h2j5vl9j&dl=0";
@@ -5065,7 +5061,7 @@
 
         function giveAllItemsToPlayer() {
             const allGameItems = [
-                capimItemName, flowerSeedItemName, appleSeedItemName, appleItemName, pineSeedItemName, coconutSeedItemName, coconutItemName,
+                capimItemName, flowerSeedItemName, appleSeedItemName, appleItemName, pineSeedItemName, coconutItemName,
                 riceItemName, beansItemName, cookedRiceItemName, cookedBeansItemName, cookedRiceAndBeansItemName,
                 axeItemName, ironAxeItemName,
                 ironShovelItemName, ironPickaxeItemName, stoneItemName, ironOreItemName, ironBarItemName,
@@ -6724,7 +6720,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             const types = [
                 { treeType: 'normal', item: treeSaplingItemName },
                 { treeType: 'apple', item: appleSeedItemName },
-                { treeType: 'coconut', item: coconutSeedItemName }
+                { treeType: 'coconut', item: coconutItemName }
             ];
             const minimumPerSpecies = 10;
 
@@ -6762,7 +6758,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             const types = [
                 { type: treeSaplingItemName, stage: 'arvore_adulta', treeType: 'normal' },
                 { type: appleSeedItemName, stage: 'arvore_adulta', treeType: 'apple' },
-                { type: coconutSeedItemName, stage: 'arvore_adulta', treeType: 'coconut' }
+                { type: coconutItemName, stage: 'arvore_adulta', treeType: 'coconut' }
             ];
 
             types.forEach(treeInfo => {
@@ -10983,8 +10979,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 appleItemName,
                 appleSeedItemName,
                 pineSeedItemName,
-                coconutItemName,
-                coconutSeedItemName
+                coconutItemName
             ].includes(type);
         }
 
@@ -11250,12 +11245,12 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 mesh = new THREE.Mesh(new THREE.BoxGeometry(width, height, depth), floorMaterialMesh);
                 initialMass = initialFloorMass;
                 durability = floorDurability;
-            } else if (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName || type === coconutSeedItemName) {
+            } else if (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName) {
                 let treeType = 'normal';
                 if (type === appleSeedItemName) treeType = 'apple';
-                else if (type === coconutItemName || type === coconutSeedItemName) treeType = 'coconut';
+                else if (type === coconutItemName) treeType = 'coconut';
 
-                const stageToUse = initialStage || ((type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName || type === coconutSeedItemName) ? 'semente' : 'muda');
+                const stageToUse = initialStage || ((type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName) ? 'semente' : 'muda');
                 blockBody.userData.growthStage = stageToUse; // Define antes de configurar visuals
                 blockBody.userData.treeType = treeType;
 
@@ -11941,8 +11936,8 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 type: type,
                 dimensions: { width, height, depth },
                 initialDimensions: { width, height, depth },
-                growthStage: (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName || type === coconutSeedItemName) ? blockBody.userData.growthStage : null,
-                growthStartTime: (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName || type === coconutSeedItemName) ? world.time : null,
+                growthStage: (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName) ? blockBody.userData.growthStage : null,
+                growthStartTime: (type === 'muda_arvore' || type === appleSeedItemName || type === pineSeedItemName || type === coconutItemName) ? world.time : null,
                 isCrop: blockBody.userData.isCrop || false,
                 isWildCrop: Boolean(extraData?.isWildCrop),
                 plantedAt: blockBody.userData.plantedAt ?? null,
@@ -13901,8 +13896,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     const isHoldingSeed = heldItem && (
                         heldItem.name === pineSeedItemName ||
                         heldItem.name === appleSeedItemName ||
-                        heldItem.name === coconutItemName ||
-                        heldItem.name === coconutSeedItemName
+                        heldItem.name === coconutItemName
                     );
 
                     if (isHoldingSeed && ghostBlockMesh.visible && ghostBlockMesh.material.color.getHex() === 0x00ff00) {
@@ -14202,7 +14196,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     raftItemName, cobItemName, floorItemName,
                         riceItemName, beansItemName, flowerSeedItemName,
                     stoneBlockItemName, woodenBlockItemName, stoneFloorItemName, woodenFloorItemName,
-                    treeSaplingItemName, appleSeedItemName, pineSeedItemName, coconutItemName, coconutSeedItemName,
+                    treeSaplingItemName, appleSeedItemName, pineSeedItemName, coconutItemName,
                     treeTrunkItemName, cutTrunkItemName, firewoodItemName, boxItemName, basketItemName,
                     bucketItemName, waterBucketItemName, saltWaterBucketItemName, clayStillItemName,
                     emptyJarItemName, waterJarItemName,
@@ -14219,7 +14213,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 // Ferramentas de destruição e modificação de terreno
                 if (item.name === axeItemName || item.name === pickaxeItemName || item.name === shovelItemName || item.name === ironAxeItemName || item.name === ironPickaxeItemName || item.name === ironShovelItemName || item.name === branchItemName || item.name === dirtItemName || item.name === sandItemName) return 'destroy';
                 // Itens de colocação
-                if (item.name === cobItemName || item.name === floorItemName || item.name === riceItemName || item.name === beansItemName || item.name === flowerSeedItemName || item.name === treeSaplingItemName || item.name === appleSeedItemName || item.name === pineSeedItemName || item.name === coconutItemName || item.name === coconutSeedItemName || item.name === treeTrunkItemName || item.name === cutTrunkItemName || item.name === firewoodItemName || item.name === boxItemName || item.name === basketItemName || item.name === bucketItemName || item.name === waterBucketItemName || item.name === saltWaterBucketItemName || item.name === clayStillItemName || item.name === emptyJarItemName || item.name === waterJarItemName || item.name === raftItemName || item.name === stoneBlockItemName || item.name === woodenBlockItemName || item.name === stoneFloorItemName || item.name === woodenFloorItemName || item.name === stoneItemName || item.name === campfireItemName || item.name === stoneGrateCampfireItemName || item.name === torchItemName || item.name === workbenchItemName || item.name === smallTableItemName || item.name === mesaItemName || item.name === largeTableItemName || item.name === bigornaItemName || item.name === furnaceItemName || item.name === pestleItemName || item.name === grassBedItemName || item.name === sleepingMatItemName || item.name === bedItemName || item.name === doorItemName || item.name === windowItemName) return 'place';
+                if (item.name === cobItemName || item.name === floorItemName || item.name === riceItemName || item.name === beansItemName || item.name === flowerSeedItemName || item.name === treeSaplingItemName || item.name === appleSeedItemName || item.name === pineSeedItemName || item.name === coconutItemName || item.name === treeTrunkItemName || item.name === cutTrunkItemName || item.name === firewoodItemName || item.name === boxItemName || item.name === basketItemName || item.name === bucketItemName || item.name === waterBucketItemName || item.name === saltWaterBucketItemName || item.name === clayStillItemName || item.name === emptyJarItemName || item.name === waterJarItemName || item.name === raftItemName || item.name === stoneBlockItemName || item.name === woodenBlockItemName || item.name === stoneFloorItemName || item.name === woodenFloorItemName || item.name === stoneItemName || item.name === campfireItemName || item.name === stoneGrateCampfireItemName || item.name === torchItemName || item.name === workbenchItemName || item.name === smallTableItemName || item.name === mesaItemName || item.name === largeTableItemName || item.name === bigornaItemName || item.name === furnaceItemName || item.name === pestleItemName || item.name === grassBedItemName || item.name === sleepingMatItemName || item.name === bedItemName || item.name === doorItemName || item.name === windowItemName) return 'place';
                 return null; // Retorna nulo se o item não tiver um tipo de ação conhecido
             }
 
@@ -15152,7 +15146,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     if (currentBlockType === 'cob' && cobMaterialMesh) materialLoaded = true;
                     else if (currentBlockType === 'piso' && floorMaterialMesh) materialLoaded = true;
                     else if (currentBlockType === riceItemName || currentBlockType === beansItemName || currentBlockType === flowerSeedItemName) materialLoaded = true;
-                    else if ((currentBlockType === 'muda_arvore' || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === coconutSeedItemName) && treeTrunkMaterialMesh && treeLeavesMaterialMesh) materialLoaded = true;
+                    else if ((currentBlockType === 'muda_arvore' || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName) && treeTrunkMaterialMesh && treeLeavesMaterialMesh) materialLoaded = true;
                     else if (currentBlockType === 'tronco_arvore' && treeTrunkMaterialMesh) materialLoaded = true;
                     else if (currentBlockType === stoneBlockItemName && stoneBlockMaterialMesh) materialLoaded = true;
                     else if (currentBlockType === woodenBlockItemName && woodenBlockMaterialMesh) materialLoaded = true;
@@ -17770,8 +17764,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                                     heldItem.name === flowerSeedItemName ||
                                     heldItem.name === pineSeedItemName ||
                                     heldItem.name === appleSeedItemName ||
-                                    heldItem.name === coconutItemName ||
-                                    heldItem.name === coconutSeedItemName
+                                    heldItem.name === coconutItemName
                                 );
 
                                 const heldItemName = heldItem ? heldItem.name : null;
@@ -17958,7 +17951,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                             ghostBlockMesh.geometry = new THREE.BoxGeometry(stoneFloorWidth, stoneFloorHeight, stoneFloorDepth);
                         } else if (currentBlockType === woodenFloorItemName) {
                             ghostBlockMesh.geometry = new THREE.BoxGeometry(woodenFloorWidth, woodenFloorHeight, woodenFloorDepth);
-                        } else if (currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === coconutSeedItemName || currentBlockType === 'muda_arvore') {
+                        } else if (currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === 'muda_arvore') {
                             const seedBaseData = treeStages['semente'];
                             ghostBlockMesh.geometry = new THREE.ConeGeometry(seedBaseData.visual.mound.radius, seedBaseData.visual.mound.height, 8);
                         } else if (currentBlockType === riceItemName || currentBlockType === beansItemName) {
@@ -18179,7 +18172,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     else if (currentBlockType === flowerSeedItemName) { currentGhostWidth = 0.5; currentGhostHeight = 0.8; currentGhostDepth = 0.5; }
                     else if (currentBlockType === stoneBlockItemName || currentBlockType === woodenBlockItemName) { currentGhostWidth = 0.4; currentGhostHeight = 0.4; currentGhostDepth = 0.4; }
                     else if (currentBlockType === stoneFloorItemName || currentBlockType === woodenFloorItemName) { currentGhostWidth = stoneFloorWidth; currentGhostHeight = stoneFloorHeight; currentGhostDepth = stoneFloorDepth; }
-                    else if (currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === coconutSeedItemName || currentBlockType === 'muda_arvore') { currentGhostWidth = 0.4; currentGhostHeight = treeStages['semente'].visual.mound.height; currentGhostDepth = 0.4; }
+                    else if (currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === 'muda_arvore') { currentGhostWidth = 0.4; currentGhostHeight = treeStages['semente'].visual.mound.height; currentGhostDepth = 0.4; }
                     else if (currentBlockType === 'tronco_arvore') { currentGhostWidth = 0.4; currentGhostHeight = trunkHeight; currentGhostDepth = 0.4; }
                     else if (currentBlockType === cutTrunkItemName || currentBlockType === firewoodItemName) { currentGhostWidth = 0.4; currentGhostHeight = 1.0; currentGhostDepth = 0.4; }
                     else if (currentBlockType === boxItemName) { currentGhostWidth = 1.0; currentGhostHeight = 1.0; currentGhostDepth = 1.0; }
@@ -18427,7 +18420,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                                         basePosition.y = hitPoint.y + currentGhostHeight / 2;
                                     }
 
-                                    if (currentBlockType === 'muda_arvore' || currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === coconutSeedItemName || currentBlockType === riceItemName || currentBlockType === beansItemName || currentBlockType === flowerSeedItemName || currentBlockType === dirtItemName || currentBlockType === sandItemName || currentBlockType === raftItemName || currentBlockType === torchItemName || currentBlockType === workbenchItemName || currentBlockType === smallTableItemName || currentBlockType === mesaItemName || currentBlockType === largeTableItemName || currentBlockType === bigornaItemName || currentBlockType === furnaceItemName || currentBlockType === pestleItemName || currentBlockType === doorItemName || currentBlockType === windowItemName || currentBlockType === boxItemName || currentBlockType === clayStillItemName) {
+                                    if (currentBlockType === 'muda_arvore' || currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === riceItemName || currentBlockType === beansItemName || currentBlockType === flowerSeedItemName || currentBlockType === dirtItemName || currentBlockType === sandItemName || currentBlockType === raftItemName || currentBlockType === torchItemName || currentBlockType === workbenchItemName || currentBlockType === smallTableItemName || currentBlockType === mesaItemName || currentBlockType === largeTableItemName || currentBlockType === bigornaItemName || currentBlockType === furnaceItemName || currentBlockType === pestleItemName || currentBlockType === doorItemName || currentBlockType === windowItemName || currentBlockType === boxItemName || currentBlockType === clayStillItemName) {
                                         placementPosition.y = basePosition.y;
                                     } else {
                                         const n_y = Math.round((basePosition.y - islandSurfaceHeight) / currentGhostHeight - 0.5);
@@ -18549,7 +18542,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                                         }
                                     }
 
-                                    if (currentBlockType === 'muda_arvore' || currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName || currentBlockType === coconutSeedItemName) {
+                                    if (currentBlockType === 'muda_arvore' || currentBlockType === appleItemName || currentBlockType === appleSeedItemName || currentBlockType === pineSeedItemName || currentBlockType === coconutItemName) {
                                         for (const existingBody of placedConstructionBodies) {
                                             if (existingBody.userData.type === 'muda_arvore' || existingBody.userData.growthStage) {
                                                 const existingTreePos = new THREE.Vector3().copy(existingBody.position);
@@ -18605,7 +18598,6 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     heldItem.name === pineSeedItemName ||
                     heldItem.name === appleSeedItemName ||
                     heldItem.name === coconutItemName ||
-                    heldItem.name === coconutSeedItemName ||
                     heldItem.name === flowerSeedItemName
                 );
                 if (isHoldingSeed) {
@@ -19059,8 +19051,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     appleItemName,
                     appleSeedItemName,
                     pineSeedItemName,
-                    coconutItemName,
-                    coconutSeedItemName
+                    coconutItemName
                 ].includes(blockBody.userData.type);
 
                 if (isPlantableSeed && !blockBody.userData.isFullyGrown) {
@@ -20085,7 +20076,6 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             window.flowerItemName = flowerItemName;
             window.appleSeedItemName = appleSeedItemName;
             window.pineSeedItemName = pineSeedItemName;
-            window.coconutSeedItemName = coconutSeedItemName;
             window.showConfirmExitModal = showConfirmExitModal;
             window.hideConfirmExitModal = hideConfirmExitModal;
             window.isGameSessionActive = isGameSessionActive;
@@ -20204,6 +20194,19 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
         // Função para carregar os dados de salvamento e reconstruir o jogo
         function loadGameState(saveData) {
             if (!saveData || !saveData.player) return;
+            const removeLegacyCoconutSeeds = items => {
+                if (!Array.isArray(items)) return;
+                items.forEach((item, index) => {
+                    if (item?.name === 'semente_coqueiro') {
+                        items[index] = null;
+                        return;
+                    }
+                    removeLegacyCoconutSeeds(item?.inventory);
+                    removeLegacyCoconutSeeds(item?.chestItems);
+                    removeLegacyCoconutSeeds(item?.userData?.inventory);
+                    removeLegacyCoconutSeeds(item?.userData?.chestItems);
+                });
+            };
 
             const retiredIronGrateCampfireItemName = 'fogueira_trempe_ferro';
             const migrateRetiredCampfireItems = value => {
@@ -20288,6 +20291,8 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             if (saveData.inventory) {
                 if (saveData.inventory.beltItems) beltItems = saveData.inventory.beltItems;
                 if (saveData.inventory.backpackItems) backpackItems = saveData.inventory.backpackItems;
+                removeLegacyCoconutSeeds(beltItems);
+                removeLegacyCoconutSeeds(backpackItems);
                 if (saveData.inventory.selectedSlotIndex !== undefined) selectedSlotIndex = saveData.inventory.selectedSlotIndex;
                 migrateStackedTools(beltItems, backpackItems);
                 migrateStackedTools(backpackItems);
@@ -20369,7 +20374,8 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             if (saveData.placedConstructions && Array.isArray(saveData.placedConstructions)) {
                 saveData.placedConstructions.forEach(c => {
                     // Evita carregar árvores que estejam dentro de buracos
-                    const isTree = c.growthStage || c.type === treeSaplingItemName || c.type === appleSeedItemName || c.type === coconutSeedItemName;
+                    const constructionType = c.type === 'semente_coqueiro' ? coconutItemName : c.type;
+                    const isTree = c.growthStage || constructionType === treeSaplingItemName || constructionType === appleSeedItemName || constructionType === coconutItemName;
                     if (isTree && isAreaOccupiedByConstruction(c.position.x, c.position.z, 2.0)) {
                         return;
                     }
@@ -20379,18 +20385,18 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     const stage = c.growthStage || null;
                     const extraData = c.userData || null;
                     const savedDimensions = extraData?.randomizedDimensions;
-                    if (c.type === clayStillItemName &&
+                    if (constructionType === clayStillItemName &&
                         Number.isFinite(savedDimensions?.height) &&
                         savedDimensions.height < 1.6) {
                         pos.y += (1.6 - savedDimensions.height) / 2;
                     }
 
-                    if (c.type === stoneItemName) {
+                    if (constructionType === stoneItemName) {
                         createStone(pos, quat || new THREE.Quaternion());
-                    } else if (c.type === raftItemName) {
+                    } else if (constructionType === raftItemName) {
                         createRaft(pos, quat);
                     } else {
-                        createPlaceableBlock(pos, quat, c.type, stage, extraData);
+                        createPlaceableBlock(pos, quat, constructionType, stage, extraData);
                     }
 
                     // Se restaurou um bloco, recupera userData adicional como porta/baú/etc.
@@ -20408,8 +20414,10 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                         }
                         const containerItems = extraData.inventory || extraData.chestItems;
                         if (containerItems) {
-                            body.userData.inventory = JSON.parse(JSON.stringify(containerItems));
-                            body.userData.chestItems = JSON.parse(JSON.stringify(containerItems));
+                            const restoredItems = JSON.parse(JSON.stringify(containerItems));
+                            removeLegacyCoconutSeeds(restoredItems);
+                            body.userData.inventory = restoredItems;
+                            body.userData.chestItems = JSON.parse(JSON.stringify(restoredItems));
                         }
                         if (extraData.branches) {
                             body.userData.branches = JSON.parse(JSON.stringify(extraData.branches));
@@ -20432,6 +20440,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             // Restaura itens no chão
             if (saveData.groundItems && Array.isArray(saveData.groundItems)) {
                 saveData.groundItems.forEach(item => {
+                    if (item.type === 'semente_coqueiro') return;
                     const pos = new THREE.Vector3(item.position.x, item.position.y, item.position.z);
                     const quat = item.quaternion ? new THREE.Quaternion(item.quaternion.x, item.quaternion.y, item.quaternion.z, item.quaternion.w) : null;
                     if (item.type === stoneItemName) {
@@ -20454,15 +20463,19 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                         const basketBody = createBasket(pos, quat);
                         const containerItems = item.userData ? (item.userData.inventory || item.userData.chestItems) : null;
                         if (basketBody && containerItems) {
-                            basketBody.userData.inventory = JSON.parse(JSON.stringify(containerItems));
-                            basketBody.userData.chestItems = JSON.parse(JSON.stringify(containerItems));
+                            const restoredItems = JSON.parse(JSON.stringify(containerItems));
+                            removeLegacyCoconutSeeds(restoredItems);
+                            basketBody.userData.inventory = restoredItems;
+                            basketBody.userData.chestItems = JSON.parse(JSON.stringify(restoredItems));
                         }
                     } else if (item.type === boxItemName) {
                         const boxBody = createBox(pos, quat);
                         const containerItems = item.userData ? (item.userData.inventory || item.userData.chestItems) : null;
                         if (boxBody && containerItems) {
-                            boxBody.userData.inventory = JSON.parse(JSON.stringify(containerItems));
-                            boxBody.userData.chestItems = JSON.parse(JSON.stringify(containerItems));
+                            const restoredItems = JSON.parse(JSON.stringify(containerItems));
+                            removeLegacyCoconutSeeds(restoredItems);
+                            boxBody.userData.inventory = restoredItems;
+                            boxBody.userData.chestItems = JSON.parse(JSON.stringify(restoredItems));
                         }
                     } else if (item.type === cutTrunkItemName) {
                         createCutTrunk(pos, null, quat);
