@@ -1328,6 +1328,15 @@
         <div class="parchment-window p-8 flex flex-col items-center gap-4 w-full max-w-lg">
             <h2 class="text-3xl font-bold mb-4">Configurações</h2>
             <div class="flex flex-col gap-4 w-full px-4 max-h-[60vh] overflow-y-auto">
+                <section class="option-item">
+                    <h3 class="font-bold text-lg">Controles</h3>
+                    <p class="text-xs text-[#2d1a0a] opacity-80">Clique em uma tecla para alterá-la. Se ela já estiver em uso, as ações trocam de tecla.</p>
+                    <div id="keyBindingsList" class="flex flex-col gap-2 max-h-56 overflow-y-auto pr-1"></div>
+                    <button id="resetKeyBindingsButton" type="button" class="parchment-btn py-2">Restaurar controles padrão</button>
+                    <div class="text-xs text-[#2d1a0a] opacity-80">
+                        <strong>Mouse:</strong> mover para olhar; botão esquerdo para interagir, colocar ou destruir; botão direito para ação secundária; roda para trocar o item do cinto. Enter confirma diálogos.
+                    </div>
+                </section>
                 <div class="option-item">
                     <label for="renderDistanceSlider" class="flex justify-between w-full">
                         <span>Distância de Visão</span>
@@ -1832,6 +1841,172 @@
 
         // Objeto para rastrear as teclas pressionadas
         let keysPressed = {};
+        const keyBindingDefinitions = [
+            { id: 'forward', label: 'Mover para frente', defaultCode: 'KeyW', pressedKey: 'w' },
+            { id: 'backward', label: 'Mover para trás', defaultCode: 'KeyS', pressedKey: 's' },
+            { id: 'left', label: 'Mover para a esquerda', defaultCode: 'KeyA', pressedKey: 'a' },
+            { id: 'right', label: 'Mover para a direita', defaultCode: 'KeyD', pressedKey: 'd' },
+            { id: 'jump', label: 'Pular / subir voando', defaultCode: 'Space', pressedKey: ' ' },
+            { id: 'run', label: 'Correr / descer voando', defaultCode: 'ShiftLeft', pressedKey: 'shift' },
+            { id: 'crouch', label: 'Agachar', defaultCode: 'KeyC', pressedKey: 'c' },
+            { id: 'menu', label: 'Menu / pausar', defaultCode: 'Escape', pressedKey: 'escape' },
+            { id: 'actionMenu', label: 'Menu de ações', defaultCode: 'KeyM' },
+            { id: 'use', label: 'Usar / sair de veículo', defaultCode: 'KeyE' },
+            { id: 'interact', label: 'Coletar / guardar', defaultCode: 'KeyG' },
+            { id: 'plant', label: 'Plantar semente', defaultCode: 'KeyL' },
+            { id: 'rotate', label: 'Girar objeto', defaultCode: 'KeyT' },
+            { id: 'fly', label: 'Ativar / desativar voo', defaultCode: 'KeyV' },
+            { id: 'inspector', label: 'Ativar / desativar inspetor', defaultCode: 'KeyI' },
+            { id: 'climb', label: 'Escalar árvore', defaultCode: 'KeyP' },
+            ...Array.from({ length: 9 }, (_, index) => ({
+                id: `belt${index + 1}`,
+                label: `Selecionar espaço ${index + 1} do cinto`,
+                defaultCode: `Digit${index + 1}`
+            }))
+        ];
+        const defaultKeyBindings = Object.fromEntries(
+            keyBindingDefinitions.map(({ id, defaultCode }) => [id, defaultCode])
+        );
+        const pressedKeyAliases = new Set(
+            keyBindingDefinitions.map(definition => definition.pressedKey).filter(Boolean)
+        );
+        const keyBindingStorageKey = 'smallWorldKeyBindings';
+        const reservedKeyCodes = new Set([
+            'Backspace', 'Tab', 'F5', 'F11', 'F12',
+            'AltLeft', 'AltRight', 'ControlLeft', 'ControlRight', 'MetaLeft', 'MetaRight'
+        ]);
+        let pendingKeyBinding = null;
+
+        function loadKeyBindings() {
+            const defaults = { ...defaultKeyBindings };
+            try {
+                const savedBindings = localStorage.getItem(keyBindingStorageKey);
+                if (!savedBindings) return defaults;
+                const parsedBindings = JSON.parse(savedBindings);
+                const bindings = Object.fromEntries(keyBindingDefinitions.map(({ id }) => [
+                    id,
+                    parsedBindings[id] ?? defaults[id]
+                ]));
+                const codes = Object.values(bindings);
+                const hasValidCodes = codes.every(code => typeof code === 'string' && /^[A-Za-z][A-Za-z0-9]*$/.test(code));
+                if (hasValidCodes && new Set(codes).size === codes.length) return bindings;
+                console.warn('As teclas salvas são inválidas ou repetidas. Os controles padrão serão usados.');
+            } catch (error) {
+                console.warn('Não foi possível carregar as teclas salvas. Os controles padrão serão usados.', error);
+            }
+            return defaults;
+        }
+
+        let keyBindings = loadKeyBindings();
+
+        function isBoundKey(event, action) {
+            return event.code === keyBindings[action];
+        }
+
+        function setPressedKey(event, isPressed) {
+            const key = event.key.toLowerCase();
+            if (!pressedKeyAliases.has(key)) keysPressed[key] = isPressed;
+            for (const definition of keyBindingDefinitions) {
+                if (definition.pressedKey && isBoundKey(event, definition.id)) {
+                    keysPressed[definition.pressedKey] = isPressed;
+                }
+            }
+        }
+
+        function clearBoundKeyStates() {
+            for (const definition of keyBindingDefinitions) {
+                if (definition.pressedKey) keysPressed[definition.pressedKey] = false;
+            }
+        }
+
+        function formatKeyCode(code) {
+            if (code === 'Space') return 'Espaço';
+            if (code === 'ShiftLeft') return 'Shift esquerdo';
+            if (code === 'ShiftRight') return 'Shift direito';
+            if (code === 'Escape') return 'Esc';
+            if (code.startsWith('Key')) return code.slice(3);
+            if (code.startsWith('Digit')) return code.slice(5);
+            if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
+            return code;
+        }
+
+        function saveKeyBindings() {
+            try {
+                localStorage.setItem(keyBindingStorageKey, JSON.stringify(keyBindings));
+            } catch (error) {
+                console.warn('Não foi possível salvar as teclas configuradas.', error);
+                showNotification('Não foi possível salvar as teclas configuradas.');
+            }
+        }
+
+        function renderKeyBindings() {
+            const bindingsList = document.getElementById('keyBindingsList');
+            if (!bindingsList) return;
+            bindingsList.innerHTML = '';
+
+            for (const definition of keyBindingDefinitions) {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-2 border-b border-[#8b5a2b]/30 py-1';
+
+                const label = document.createElement('span');
+                label.className = 'text-sm';
+                label.textContent = pendingKeyBinding === definition.id
+                    ? `${definition.label} — pressione uma tecla`
+                    : definition.label;
+
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'parchment-btn px-3 py-1 text-sm whitespace-nowrap';
+                button.textContent = pendingKeyBinding === definition.id
+                    ? 'Cancelar'
+                    : formatKeyCode(keyBindings[definition.id]);
+                button.setAttribute('aria-label', `Alterar tecla: ${definition.label}`);
+                button.addEventListener('click', () => {
+                    pendingKeyBinding = pendingKeyBinding === definition.id ? null : definition.id;
+                    renderKeyBindings();
+                });
+
+                row.append(label, button);
+                bindingsList.appendChild(row);
+            }
+        }
+
+        document.addEventListener('keydown', event => {
+            if (!pendingKeyBinding) return;
+
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            if (!event.code || reservedKeyCodes.has(event.code) ||
+                (event.code === 'Escape' && pendingKeyBinding !== 'menu')) {
+                showNotification('Essa tecla é reservada pelo navegador. Escolha outra.');
+                return;
+            }
+
+            const action = pendingKeyBinding;
+            const previousCode = keyBindings[action];
+            const conflictingAction = keyBindingDefinitions.find(definition =>
+                definition.id !== action && keyBindings[definition.id] === event.code
+            );
+            keyBindings[action] = event.code;
+            if (conflictingAction) keyBindings[conflictingAction.id] = previousCode;
+
+            pendingKeyBinding = null;
+            clearBoundKeyStates();
+            saveKeyBindings();
+            renderKeyBindings();
+            showNotification(`${keyBindingDefinitions.find(definition => definition.id === action).label}: ${formatKeyCode(event.code)}`);
+        }, true);
+
+        document.getElementById('resetKeyBindingsButton').addEventListener('click', () => {
+            keyBindings = { ...defaultKeyBindings };
+            pendingKeyBinding = null;
+            clearBoundKeyStates();
+            saveKeyBindings();
+            renderKeyBindings();
+            showNotification('Controles padrão restaurados.');
+        });
+        renderKeyBindings();
+
         // Variáveis para controle do mouse (rotação da câmera)
         let isDragging = false;
 
@@ -3091,11 +3266,7 @@
             isSleeping = true;
             sleepTimer = 0;
             if (typeof keysPressed !== 'undefined') {
-                keysPressed['w'] = false;
-                keysPressed['s'] = false;
-                keysPressed['a'] = false;
-                keysPressed['d'] = false;
-                keysPressed[' '] = false;
+                clearBoundKeyStates();
             }
             if (playerBody) {
                 playerBody.userData.sleepTarget = target;
@@ -4668,6 +4839,8 @@
 
         function hideSettingsScreen() {
             document.getElementById('settingsScreen').classList.remove('active');
+            pendingKeyBinding = null;
+            renderKeyBindings();
             if (isWorldReady) {
                 document.getElementById('optionsScreen').classList.add('active');
             } else {
@@ -13989,7 +14162,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             // Configura os Listeners de Eventos para teclado e mouse
             window.addEventListener('keydown', (event) => {
                 if (splitModal && splitModal.style.display !== 'none') {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         closeSplitModal();
                         return;
                     }
@@ -14002,7 +14175,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 const sleepModalEl = document.getElementById('sleepModal');
                 if (sleepModalEl && sleepModalEl.style.display !== 'none' && !sleepModalEl.classList.contains('hidden')) {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         closeSleepModal();
                         return;
                     }
@@ -14015,7 +14188,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 // Confirm exit modal handling
                 if (confirmExitModal && confirmExitModal.style.display === 'flex') {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         hideConfirmExitModal();
                         return;
                     }
@@ -14033,7 +14206,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 const chestOptionsMenuEl = document.getElementById('chestOptionsMenu');
                 if (chestOptionsMenuEl && chestOptionsMenuEl.style.display !== 'none' && !chestOptionsMenuEl.classList.contains('hidden')) {
-                    if (event.key === 'Escape' || event.key.toLowerCase() === 'e') {
+                    if (isBoundKey(event, 'menu') || isBoundKey(event, 'use')) {
                         closeChestOptionsMenu();
                         return;
                     }
@@ -14042,7 +14215,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 // Cutting modal handling
                 if (!document.getElementById('cuttingModal').classList.contains('hidden')) {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         closeCuttingMenu();
                         return;
                     }
@@ -14051,7 +14224,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 // Action menu modal handling
                 const actionMenuEl = document.getElementById('actionMenu');
                 if (actionMenuEl && actionMenuEl.style.display !== 'none' && !actionMenuEl.classList.contains('hidden')) {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         closeActionMenu();
                         return;
                     }
@@ -14060,18 +14233,18 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 // Fuel modal handling
                 if (!document.getElementById('fuelModal').classList.contains('hidden')) {
-                    if (event.key === 'Escape') {
+                    if (isBoundKey(event, 'menu')) {
                         closeFuelMenu();
                         return;
                     }
-                    if (event.key.toLowerCase() === 'e') {
+                    if (isBoundKey(event, 'use')) {
                         toggleFire();
                         return;
                     }
                 }
 
                 // A lógica de Escape/Menu deve funcionar mesmo que o mundo não esteja pronto
-                if (event.key === 'Escape') {
+                if (isBoundKey(event, 'menu')) {
                     event.preventDefault(); // IMPEDE O COMPORTAMENTO PADRÃO DO NAVEGADOR (sair do pointer lock)
 
                     if (!document.getElementById('actionMenu').classList.contains('hidden')) {
@@ -14101,7 +14274,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 }
 
                 // Toggle Action Menu with 'M' key
-                if (event.key.toLowerCase() === 'm') {
+                if (isBoundKey(event, 'actionMenu')) {
                     if (event.repeat) return;
                     if (actionMenuEl && actionMenuEl.style.display !== 'none' && !actionMenuEl.classList.contains('hidden')) {
                         closeActionMenu();
@@ -14110,7 +14283,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     }
                 }
 
-                if (event.key.toLowerCase() === 'e') {
+                if (isBoundKey(event, 'use')) {
                     if (event.repeat) return;
                     if (isDrivingRaft) {
                         isDrivingRaft = false;
@@ -14125,13 +14298,13 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     }
                 }
 
-                if (event.key.toLowerCase() === 'g') {
+                if (isBoundKey(event, 'interact')) {
                     if (event.repeat) return;
                     collectObject();
                 }
 
                 // NOVO: Plantar com 'L'
-                if (event.key.toLowerCase() === 'l') {
+                if (isBoundKey(event, 'plant')) {
                     if (event.repeat) return;
                     const heldItem = beltItems[selectedSlotIndex];
                     const isHoldingSeed = heldItem && (
@@ -14145,7 +14318,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                     }
                 }
 
-                if (event.key.toLowerCase() === 't') {
+                if (isBoundKey(event, 'rotate')) {
                     if (event.repeat) return;
                     const heldItem = beltItems[selectedSlotIndex];
                     const isHoldingNonRotatable = heldItem && (
@@ -14166,7 +14339,7 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 }
 
                 // NOVO: Toggle voo com 'V'
-                if (event.key.toLowerCase() === 'v') {
+                if (isBoundKey(event, 'fly')) {
                     if (event.repeat) return;
                     isFlying = !isFlying;
                     if (isFlying) {
@@ -14189,13 +14362,13 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
                 }
 
                 // NOVO: Toggle Inspetor com 'I'
-                if (event.key.toLowerCase() === 'i') {
+                if (isBoundKey(event, 'inspector')) {
                     if (event.repeat) return;
                     toggleInspectorLogic();
                 }
 
                 // NOVO: Toggle escalada com 'P'
-                if (event.key.toLowerCase() === 'p') {
+                if (isBoundKey(event, 'climb')) {
                     if (event.repeat) return;
                     if (isClimbing) {
                         isClimbing = false;
@@ -14246,15 +14419,16 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
 
                 // NOVO: Seleção de slots com 1 a 9
                 if (!gamePaused && !backpackModal.classList.contains('active')) {
-                    if (event.key >= '1' && event.key <= '9') {
-                        const newIndex = parseInt(event.key) - 1;
-                        if (selectedSlotIndex !== newIndex) stopDestruction();
-                        selectedSlotIndex = newIndex;
+                    const beltSlotIndex = Array.from({ length: 9 }, (_, index) => index)
+                        .find(index => isBoundKey(event, `belt${index + 1}`)) ?? -1;
+                    if (beltSlotIndex !== -1) {
+                        if (selectedSlotIndex !== beltSlotIndex) stopDestruction();
+                        selectedSlotIndex = beltSlotIndex;
                         updateBeltDisplay();
                     }
 
-                    keysPressed[event.key.toLowerCase()] = true;
-                    if (event.key.toLowerCase() === ' ') { // Pular
+                    setPressedKey(event, true);
+                    if (isBoundKey(event, 'jump')) {
                         if (event.repeat) return; // Impede pulos múltiplos por segurar a tecla (handled by boost logic)
                         const playerBottomY = playerBody.position.y - (isCrouching ? crouchRadius : playerRadius);
                         const isInWater = playerBottomY < waterLevel && hasWaterAt(playerBody.position.x, playerBody.position.z);
@@ -14274,9 +14448,9 @@ boxItemName, raftItemName, branchItemName, saltItemName, stoneBlockItemName,
             });
             window.addEventListener('keyup', (event) => {
                 // Sempre permite que os eventos de soltar tecla desregistrem as teclas, mesmo se pausado
-                keysPressed[event.key.toLowerCase()] = false;
+                setPressedKey(event, false);
 
-                if (event.key.toLowerCase() === ' ') {
+                if (isBoundKey(event, 'jump')) {
                     isJumpBoosting = false;
                 }
             });
