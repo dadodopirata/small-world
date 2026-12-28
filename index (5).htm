@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Small World</title>
+    <title>Pequeno Planeta</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Import Map for ES Modules -->
     <script type="importmap">
@@ -263,6 +263,7 @@
             left: 0;
             width: 100%;
             height: 100%;
+            overflow: hidden;
             background-image: linear-gradient(rgba(20, 10, 5, 0.25), rgba(20, 10, 5, 0.25)), url("https://dl.dropbox.com/scl/fi/81khwr8iwgb334rf1wtww/Ilha-tropical-estilizada-sob-c-u-azul-2.png?rlkey=ew6547127egwzq5ow9bxnxd87&st=kq77mau0&dl=0");
             background-position: center;
             background-size: cover;
@@ -276,10 +277,26 @@
             text-align: center;
         }
         #startScreen h1 {
-            font-size: 3.5em;
-            margin-bottom: 25px;
-            color: #2d1a0a;
-            text-shadow: 1px 1px 3px rgba(255, 255, 255, 0.6);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            max-width: calc(100vw - 2rem);
+            margin: 0;
+            transform: translate(-50%, -50%);
+            color: #fff3c4;
+            background: linear-gradient(180deg, #fff9dc 5%, #f6d47f 55%, #c47a39 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            -webkit-text-stroke: 1px rgba(255, 246, 205, 0.75);
+            filter: drop-shadow(0 5px 2px rgba(28, 35, 38, 0.75)) drop-shadow(0 0 22px rgba(255, 220, 132, 0.55));
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(2.4rem, 10vw, 8.5rem);
+            font-weight: 900;
+            letter-spacing: 0.035em;
+            line-height: 1.05;
+            white-space: nowrap;
+            animation: startTitleRise 1.6s cubic-bezier(0.2, 0.75, 0.25, 1) 3s forwards;
             /* Prevent text selection for the title */
             -webkit-touch-callout: none; /* iOS Safari */
             -webkit-user-select: none;   /* Safari */
@@ -288,9 +305,49 @@
             -ms-user-select: none;       /* Internet Explorer/Edge */
             user-select: none;           /* Non-prefixed version, currently supported by Chrome, Edge, Opera and Firefox */
         }
+        #startMenuButtons {
+            position: absolute;
+            top: 47%;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            animation: startMenuReveal 0.8s ease-out 3.8s forwards;
+        }
+        @keyframes startTitleRise {
+            to {
+                top: 30%;
+                transform: translate(-50%, -50%) scale(0.62);
+            }
+        }
+        @keyframes startMenuReveal {
+            0% {
+                opacity: 0;
+                visibility: hidden;
+                transform: translateY(18px);
+            }
+            1% {
+                visibility: visible;
+            }
+            100% {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+                transform: translateY(0);
+            }
+        }
         #startButton {
             padding: 15px 30px;
             font-size: 1.5em;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #startScreen h1,
+            #startMenuButtons {
+                animation-duration: 0.01ms;
+                animation-delay: 3s;
+            }
         }
 
         /* Options Screen Styles */
@@ -1080,8 +1137,8 @@
     <div id="eyeBottom" style="position: fixed; bottom: 0; left: 0; width: 100%; height: 0; background-color: black; pointer-events: none; z-index: 9100; transition: height 0.1s ease-out;"></div>
     <div id="tooltip"></div>
     <div id="startScreen">
-        <h1>Pequeno Mundo</h1>
-        <div class="flex flex-col gap-4">
+        <h1>Pequeno Planeta</h1>
+        <div id="startMenuButtons">
             <button id="startButton" class="parchment-btn py-3 px-8 text-xl">Novo Jogo</button>
             <button id="continueButton" class="parchment-btn py-3 px-8 text-xl">Continuar</button>
             <button id="startSettingsButton" class="parchment-btn py-3 px-8 text-xl">Configurações</button>
